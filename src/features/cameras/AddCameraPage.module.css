@@ -1,0 +1,13 @@
+.page {
+  min-height: 100vh;
+}
+
+.form {
+  margin: 20px;
+  max-width: 500px;
+  background: var(--white);
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(130, 69, 60, 0.1);
+}

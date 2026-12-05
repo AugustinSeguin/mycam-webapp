@@ -1,52 +1,45 @@
-name: Build and Deploy React Front-End
+name: Application — vérifications et déploiement
 
+# develop et PR : vérifications. main : vérifications puis déploiement sur le VPS.
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [develop, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webapp-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  check-and-deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
-
-      - name: Install dependencies
-        run: npm install 
-
-      - name: Build project
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Audit des dépendances livrées
+        run: npm audit --omit=dev --audit-level=high
+      - name: Typecheck, lint, format, tests
+        run: npm run check
+      # Seule variable de build : l'URL publique de l'API (aucun secret dans le bundle).
+      - name: Build
         run: npm run build
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-
-      - name: Deploy to VPS via SCP
-        uses: appleboy/scp-action@v0.1.7
+          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
+      - name: Copie sur le VPS
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
-          rm: false 
           source: "dist/*"
           strip_components: 1
           target: ${{ secrets.VPS_TARGET_PATH }}
-
-      - name: Post-deployment commands via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT }}
-          script: |
-            echo "Déploiement React terminé avec succès !"
-            # Optionnel : décommenter si tu as besoin de recharger Nginx
-            # sudo systemctl reload nginx

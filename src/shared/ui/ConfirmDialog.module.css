@@ -1,0 +1,54 @@
+/* <dialog> natif : centré et placé au premier plan par le navigateur (showModal). */
+.dialog {
+  margin: auto;
+  border: none;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 24px;
+  width: calc(100% - 40px);
+  max-width: 360px;
+  box-shadow: var(--shadow-soft);
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.title {
+  color: var(--primary-color);
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.message {
+  color: var(--text-color);
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancel,
+.confirm {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.cancel {
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--primary-color);
+}
+
+.confirm {
+  background: var(--error-color);
+  border: none;
+  color: var(--white);
+}

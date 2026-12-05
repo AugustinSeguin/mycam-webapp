@@ -1,0 +1,17 @@
+.loader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: var(--secondary-color);
+  font-size: 18px;
+  gap: 20px;
+}
+
+.logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  animation: pulse 1.5s ease-in-out infinite;
+}

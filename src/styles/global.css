@@ -1,0 +1,67 @@
+/* Styles globaux : jetons de design, reset et éléments de base.
+   Le style des composants est dans leurs fichiers *.module.css (portée locale). */
+:root {
+  --bg-color: #ffe9e0;
+  --primary-color: #47241d;
+  --secondary-color: #47241d;
+  --text-color: #47241d;
+  --white: #ffffff;
+  --error-color: #ff4757;
+  --success-color: #2e7d32;
+  --muted-color: #9e9e9e;
+  --border-color: rgba(130, 69, 60, 0.2);
+  --shadow-soft: 0 10px 25px rgba(130, 69, 60, 0.1);
+  --radius-md: 10px;
+  --radius-lg: 20px;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, system-ui, sans-serif;
+  line-height: 1.5;
+  color-scheme: light;
+  color: var(--text-color);
+  background-color: var(--bg-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  overscroll-behavior-y: contain;
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--secondary-color);
+  outline-offset: 2px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
