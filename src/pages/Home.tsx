@@ -1,86 +1,56 @@
-import { useState, useEffect, useContext } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authService, cameraService, User, Camera } from "../services/api.ts";
-import { NotificationContext } from "../App";
+import { useAuth } from "../auth/AuthContext.tsx";
+import { useRealtime } from "../auth/RealtimeContext.tsx";
+import { cameraApi, type Camera } from "../services/api.ts";
 import "./Home.css";
 
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 function Home() {
-  const [user, setUser] = useState<User | null>(null);
+  const { user, logout } = useAuth();
+  const { lastNotification: notification, cameraStatus } = useRealtime();
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const notification = useContext(NotificationContext);
   const [deleteConfirm, setDeleteConfirm] = useState<Camera | null>(null);
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Vérifier l'authentification
-    if (!authService.isAuthenticated()) {
-      navigate("/");
-      return;
+    if ("Notification" in globalThis && Notification.permission === "default") {
+      void Notification.requestPermission();
     }
 
-    const userData = authService.getUser();
-    setUser(userData);
+    void loadCameras();
 
-    // Demander l'autorisation pour les notifications
-    if ("Notification" in globalThis) {
-      if (Notification.permission === "default") {
-        Notification.requestPermission();
-      }
-    }
-
-    // Charger les caméras
-    loadCameras();
-
-    // Écouter l'événement d'installation PWA
-    const handleBeforeInstallPrompt = (e: any) => {
+    const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setInstallPrompt(e);
+      setInstallPrompt(e as InstallPromptEvent);
     };
-    globalThis.addEventListener(
-      "beforeinstallprompt",
-      handleBeforeInstallPrompt
-    );
-
-    // En développement, afficher le bouton même sans beforeinstallprompt
-    if (import.meta.env.DEV) {
-      setInstallPrompt({
-        prompt: () => Promise.resolve(),
-        userChoice: Promise.resolve({ outcome: "dismissed" }),
-      });
-    }
-
-    return () => {
-      globalThis.removeEventListener(
-        "beforeinstallprompt",
-        handleBeforeInstallPrompt
-      );
-      // socketService.disconnect(); // No longer needed, handled globally
-    };
-  }, [navigate]);
+    globalThis.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    return () => globalThis.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+  }, []);
 
   const loadCameras = async () => {
     try {
       setLoading(true);
-      const camerasData = await cameraService.getMyCameras();
-      setCameras(camerasData);
-    } catch (err: any) {
-      setError(err.message);
-      // Utiliser le cache si disponible
-      const cachedCameras = cameraService.getCachedCameras();
-      if (cachedCameras.length > 0) {
-        setCameras(cachedCameras);
-      }
+      setCameras(await cameraApi.list());
+    } catch (err) {
+      setError((err as Error).message);
+      setCameras(cameraApi.cached()); // affichage hors ligne
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLogout = () => {
-    // socketService.disconnect(); // No longer needed, handled globally
-    authService.logout();
+  const isOnline = (camera: Camera) => cameraStatus[camera.id] ?? camera.online;
+
+  const handleLogout = async () => {
+    await logout();
     navigate("/");
   };
 
@@ -89,7 +59,7 @@ function Home() {
   };
 
   const handleCameraClick = (camera: Camera) => {
-    navigate(`/stream/${camera.cam_key}`);
+    navigate(`/stream/${camera.id}`);
   };
 
   const handleDeleteClick = (e: React.MouseEvent, camera: Camera) => {
@@ -101,11 +71,11 @@ function Home() {
     if (!deleteConfirm) return;
 
     try {
-      await cameraService.deleteCamera(deleteConfirm.id);
+      await cameraApi.remove(deleteConfirm.id);
       setCameras(cameras.filter((cam) => cam.id !== deleteConfirm.id));
       setDeleteConfirm(null);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 
@@ -190,11 +160,15 @@ function Home() {
               </div>
               <div className="camera-info">
                 <h3>{camera.name}</h3>
+                <span className={`camera-status ${isOnline(camera) ? "online" : "offline"}`}>
+                  {isOnline(camera) ? "En ligne" : "Hors ligne"}
+                </span>
               </div>
               <button
                 className="delete-button"
                 onClick={(e) => handleDeleteClick(e, camera)}
-                title="Supprimer"
+                title="Retirer de mon compte"
+                aria-label={`Retirer ${camera.name} de mon compte`}
               >
                 🗑️
               </button>
@@ -219,7 +193,7 @@ function Home() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <h3>Confirmer la suppression</h3>
             <p>
-              Voulez-vous vraiment supprimer la caméra{" "}
+              Voulez-vous vraiment retirer la caméra{" "}
               <strong>{deleteConfirm.name}</strong> ?
             </p>
             <div className="modal-actions">

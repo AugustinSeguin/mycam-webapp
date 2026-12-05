@@ -1,10 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { authService, cameraService, Camera } from "../services/api.ts";
+import { cameraApi, type Camera } from "../services/api.ts";
 import "./Stream.css";
 
 function Stream() {
-  const { camKey } = useParams<{ camKey: string }>();
+  const cameraId = Number(useParams<{ cameraId: string }>().cameraId);
   const navigate = useNavigate();
 
   const [camera, setCamera] = useState<Camera | null>(null);
@@ -17,49 +17,34 @@ function Stream() {
   const recordedChunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // URL du flux
-  const streamUrl = camKey ? cameraService.getVideoStreamUrl(camKey) : "";
+  // Nom de la caméra : depuis l'API (accès vérifié côté serveur), sinon depuis le cache hors ligne.
+  useEffect(() => {
+    const pick = (list: Camera[]) => list.find((cam) => cam.id === cameraId) ?? null;
+    cameraApi
+      .list()
+      .then((list) => {
+        const current = pick(list);
+        setCamera(current);
+        if (!current) setError("Caméra introuvable.");
+      })
+      .catch((err) => {
+        setCamera(pick(cameraApi.cached()));
+        setError((err as Error).message);
+      })
+      .finally(() => setLoading(false));
+  }, [cameraId]);
 
   useEffect(() => {
-    if (!authService.isAuthenticated()) {
-      navigate("/");
-      return;
-    }
+    if (!camera) return;
 
-    const cameras = cameraService.getCachedCameras();
-    const currentCamera = cameras.find((cam: Camera) => cam.cam_key === camKey);
-
-    if (currentCamera) {
-      setCamera(currentCamera);
-    } else {
-      setError("Caméra non trouvée");
-    }
-    setLoading(false);
-  }, [camKey, navigate]);
-
-  useEffect(() => {
-    if (!camKey || !camera || !streamUrl) return;
-
-    const token = localStorage.getItem("token");
-    const apiKey = import.meta.env.VITE_API_KEY;
     let isMounted = true;
     const controller = new AbortController();
 
     const decodeMJPEG = async () => {
       try {
-        const response = await fetch(streamUrl, {
-          headers: {
-            Authorization: token ? `Bearer ${token}` : "",
-            "X-API-Key": apiKey || "",
-            "ngrok-skip-browser-warning": "true", // INDISPENSABLE pour ngrok
-            Accept: "multipart/x-mixed-replace, image/jpeg",
-          },
-          signal: controller.signal,
-        });
-
-        if (!response.ok || !response.body) {
-          throw new Error(`Erreur HTTP: ${response.status}`);
-        }
+        const response = await cameraApi.openLive(camera.id, controller.signal);
+        if (!response.body) throw new Error("Flux vidéo indisponible.");
+        setError("");
 
         const reader = response.body.getReader();
         let buffer = new Uint8Array(0);
@@ -119,10 +104,10 @@ function Stream() {
           // Sécurité anti-fuite mémoire si le buffer sature sans trouver de JPEG
           if (buffer.length > 1024 * 1024) buffer = new Uint8Array(0);
         }
-      } catch (err: any) {
-        if (err.name !== "AbortError" && isMounted) {
-          console.error("Stream Error:", err);
-          setError("Flux interrompu ou protégé (Vérifiez CORS/API Key)");
+        if (isMounted) setError("Le direct s'est arrêté. Revenez à la liste pour le relancer.");
+      } catch (err) {
+        if ((err as Error).name !== "AbortError" && isMounted) {
+          setError((err as Error).message || "Le direct a été interrompu.");
         }
       }
     };
@@ -133,7 +118,7 @@ function Stream() {
       isMounted = false;
       controller.abort();
     };
-  }, [camKey, camera, streamUrl]);
+  }, [camera]);
 
   const handleBack = () => {
     if (isRecording) stopRecording();
@@ -145,7 +130,7 @@ function Stream() {
     if (!canvas) return;
 
     const link = document.createElement("a");
-    link.download = `capture-${camKey}-${Date.now()}.jpg`;
+    link.download = `capture-${camera?.name ?? cameraId}-${Date.now()}.jpg`;
     link.href = canvas.toDataURL("image/jpeg", 0.9);
     link.click();
   };

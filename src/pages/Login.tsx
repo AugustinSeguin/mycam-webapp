@@ -1,6 +1,6 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { authService } from "../services/api.ts";
+import { useAuth } from "../auth/AuthContext.tsx";
 import "./Login.css";
 
 function Login() {
@@ -10,6 +10,7 @@ function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -17,10 +18,10 @@ function Login() {
     setLoading(true);
 
     try {
-      await authService.login(email, password);
+      await login(email, password);
       navigate("/home");
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }

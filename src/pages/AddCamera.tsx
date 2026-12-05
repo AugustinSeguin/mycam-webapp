@@ -1,44 +1,37 @@
-import { useState, FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { authService, cameraService } from "../services/api.ts";
+import { cameraApi } from "../services/api.ts";
 import "./AddCamera.css";
 
+/**
+ * Ajout d'une caméra par son code d'appairage (audit H2) : seul celui qui a
+ * l'étiquette de la caméra en main peut l'associer à son compte.
+ */
 function AddCamera() {
   const [name, setName] = useState("");
-  const [camKey, setCamKey] = useState("");
+  const [pairingCode, setPairingCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-
-  // Vérifier l'authentification
-  if (!authService.isAuthenticated()) {
-    navigate("/");
-    return null;
-  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
-      await cameraService.createCamera(name, camKey);
+      await cameraApi.pair(pairingCode, name);
       navigate("/home");
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleBack = () => {
-    navigate("/home");
-  };
-
   return (
     <div className="add-camera-container">
       <header className="add-camera-header">
-        <button className="back-button" onClick={handleBack}>
+        <button className="back-button" onClick={() => navigate("/home")}>
           ← Retour
         </button>
         <h1>Ajouter une caméra</h1>
@@ -54,30 +47,33 @@ function AddCamera() {
             id="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex: Caméra Salon"
+            placeholder="Ex : Salon"
+            maxLength={60}
             required
             disabled={loading}
           />
         </div>
 
         <div className="form-group">
-          <label htmlFor="camKey">Clé de la caméra (cam_key)</label>
+          <label htmlFor="pairingCode">Code d'appairage</label>
           <input
             type="text"
-            id="camKey"
-            value={camKey}
-            onChange={(e) => setCamKey(e.target.value)}
-            placeholder="Ex: cam_esp32_001"
+            id="pairingCode"
+            value={pairingCode}
+            onChange={(e) => setPairingCode(e.target.value.toUpperCase())}
+            placeholder="XXXX-XXXX-XXXX"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={32}
             required
             disabled={loading}
           />
-          <span className="input-hint">
-            Identifiant unique de votre ESP32-CAM
-          </span>
+          <span className="input-hint">Le code est imprimé sur l'étiquette fournie avec la caméra.</span>
         </div>
 
         <button type="submit" className="submit-button" disabled={loading}>
-          {loading ? "Création..." : "Créer la caméra"}
+          {loading ? "Ajout..." : "Ajouter la caméra"}
         </button>
       </form>
     </div>
