@@ -33,7 +33,7 @@ server {
     index index.html;
 
     location / {
-        try_files $uri $uri/ /index.html;        # routes React (/home, /stream/3…)
+        try_files $uri $uri/ /index.html;        # routes React (/home, /cameras/3…)
     }
     location = /sw.js {
         add_header Cache-Control "no-cache";     # mise à jour PWA immédiate

@@ -6,8 +6,17 @@ export interface RealtimeState {
   lastNotification: NotificationEvent | null;
   /** État en ligne poussé en temps réel, prioritaire sur celui de la liste. */
   cameraStatus: Readonly<Record<number, boolean>>;
+  /** Masque l'alerte affichée avant la fin de son délai. */
+  dismissNotification: () => void;
+  /** Abonnement à chaque alerte reçue ; renvoie la fonction de désabonnement. */
+  subscribeNotifications: (listener: (notification: NotificationEvent) => void) => () => void;
 }
 
-export const RealtimeContext = createContext<RealtimeState>({ lastNotification: null, cameraStatus: {} });
+export const RealtimeContext = createContext<RealtimeState>({
+  lastNotification: null,
+  cameraStatus: {},
+  dismissNotification: () => undefined,
+  subscribeNotifications: () => () => undefined,
+});
 
 export const useRealtime = (): RealtimeState => useContext(RealtimeContext);

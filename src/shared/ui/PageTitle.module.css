@@ -1,0 +1,57 @@
+.header {
+  margin-bottom: 28px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px -4px;
+  padding: 4px;
+  color: var(--text-soft);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--brown);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: var(--fs-title);
+  letter-spacing: -0.015em;
+}
+
+.description {
+  margin-top: 6px;
+  max-width: 60ch;
+  color: var(--text-soft);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (min-width: 960px) {
+  .title {
+    font-size: var(--fs-display);
+  }
+}

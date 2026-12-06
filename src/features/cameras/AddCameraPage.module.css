@@ -1,13 +1,74 @@
-.page {
-  min-height: 100vh;
+.layout {
+  display: grid;
+  gap: 32px;
+  align-items: start;
 }
 
 .form {
-  margin: 20px;
-  max-width: 500px;
-  background: var(--white);
-  padding: 30px;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
-  border: 1px solid rgba(130, 69, 60, 0.1);
+  max-width: 460px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--milk);
+}
+
+.code {
+  font-family: var(--font-osd);
+  letter-spacing: 0.08em;
+}
+
+.steps {
+  max-width: 52ch;
+}
+
+.stepsTitle {
+  margin-bottom: 14px;
+  font-size: var(--fs-lead);
+}
+
+/* Étapes réellement séquentielles : la numérotation porte l'information. */
+.stepList {
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+
+.stepList li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 44px;
+  color: var(--text-soft);
+}
+
+.stepList strong {
+  color: var(--brown);
+}
+
+.stepList li::before {
+  content: counter(step);
+  position: absolute;
+  top: -2px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brown);
+  color: var(--milk);
+  font-weight: 700;
+  font-size: var(--fs-small);
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .steps {
+    padding-top: 8px;
+  }
 }

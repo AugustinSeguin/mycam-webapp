@@ -1,10 +1,32 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { redirectTarget } from "@/app/redirect";
 import { errorMessage } from "@/shared/api/httpClient";
+import { BrandMark } from "@/shared/ui/BrandMark";
 import { Alert, PrimaryButton, TextField } from "@/shared/ui/Form";
 import formStyles from "@/shared/ui/form.module.css";
+import { Icon } from "@/shared/ui/Icon";
 import { useAuth } from "./authContext";
 import styles from "./LoginPage.module.css";
+
+function PasswordToggle({
+  visible,
+  disabled,
+  onToggle,
+}: Readonly<{ visible: boolean; disabled: boolean; onToggle: () => void }>) {
+  return (
+    <button
+      type="button"
+      className={styles.passwordToggle}
+      onClick={onToggle}
+      disabled={disabled}
+      aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+      aria-pressed={visible}
+    >
+      <Icon name={visible ? "eyeOff" : "eye"} size={20} />
+    </button>
+  );
+}
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
@@ -13,6 +35,7 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const handleSubmit = async (event: FormEvent) => {
@@ -21,46 +44,32 @@ export function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate("/home");
+      navigate(redirectTarget(location.state), { replace: true });
     } catch (err) {
       setError(errorMessage(err));
-    } finally {
       setLoading(false);
     }
   };
 
-  const passwordToggle = (
-    <button
-      type="button"
-      className={styles.passwordToggle}
-      onClick={() => setShowPassword((visible) => !visible)}
-      disabled={loading}
-      aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-    >
-      {showPassword ? "🙈" : "👁️"}
-    </button>
-  );
-
   return (
-    <main className={styles.page}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          <img src="/logo.png" alt="" className={styles.logo} />
-          <h1 className={styles.title}>MyCam</h1>
-          <p className={styles.subtitle}>Surveillance en temps réel</p>
-          <p className={styles.subtitle}>Auteur : Augustin SEGUIN</p>
-        </div>
+    <div className={styles.page}>
+      <section className={styles.intro}>
+        <BrandMark tone="light" size="large" />
+        <p className={styles.tagline}>Gardez un œil sur la maison, où que vous soyez.</p>
+        <p className={styles.author}>Auteur : Augustin SEGUIN</p>
+      </section>
 
-        <form onSubmit={handleSubmit} className={formStyles.form}>
+      <main className={styles.panel}>
+        <form onSubmit={handleSubmit} className={`${formStyles.form} ${styles.form}`}>
+          <h1 className={styles.title}>Connexion</h1>
           {error && <Alert>{error}</Alert>}
           <TextField
             id="email"
-            label="Email"
+            label="Adresse e-mail"
             type="email"
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="votre@email.com"
             required
             disabled={loading}
           />
@@ -71,16 +80,22 @@ export function LoginPage() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
             required
             disabled={loading}
-            adornment={passwordToggle}
+            adornment={
+              <PasswordToggle
+                visible={showPassword}
+                disabled={loading}
+                onToggle={() => setShowPassword((visible) => !visible)}
+              />
+            }
           />
           <PrimaryButton type="submit" disabled={loading}>
-            {loading ? "Connexion..." : "Se connecter"}
+            {loading ? "Connexion…" : "Se connecter"}
           </PrimaryButton>
+          <p className={styles.help}>Mot de passe oublié ? Demandez à la personne qui vous a installé MyCam.</p>
         </form>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -10,6 +10,25 @@ export interface Camera {
   online: boolean;
 }
 
+export interface CameraChanges {
+  name?: string;
+  alertsEnabled?: boolean;
+}
+
+/** Alerte enregistrée par l'API (historique d'une caméra). */
+export interface CameraAlert {
+  id: number;
+  type: string;
+  message: string;
+  createdAt: string;
+}
+
+const replaceInCache = (camera: Camera) =>
+  storage.write(
+    "cameras",
+    camerasApi.cached().map((cached) => (cached.id === camera.id ? camera : cached)),
+  );
+
 export const camerasApi = {
   /** Liste à jour ; mise en cache pour l'affichage hors ligne. */
   async list(): Promise<Camera[]> {
@@ -23,6 +42,23 @@ export const camerasApi = {
   async pair(pairingCode: string, name: string): Promise<Camera> {
     return (await apiJson<{ camera: Camera }>("/cameras/pair", { method: "POST", ...jsonBody({ pairingCode, name }) }))
       .camera;
+  },
+
+  async update(cameraId: number, changes: CameraChanges): Promise<Camera> {
+    const { camera } = await apiJson<{ camera: Camera }>(`/cameras/${cameraId}`, {
+      method: "PATCH",
+      ...jsonBody(changes),
+    });
+    replaceInCache(camera);
+    return camera;
+  },
+
+  /** Alertes du plus récent au plus ancien ; `before` pagine vers le passé. */
+  async alerts(cameraId: number, limit: number, before?: string): Promise<CameraAlert[]> {
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (before) query.set("before", before);
+    return (await apiJson<{ notifications: CameraAlert[] }>(`/cameras/${cameraId}/notifications?${query}`))
+      .notifications;
   },
 
   async remove(cameraId: number): Promise<void> {

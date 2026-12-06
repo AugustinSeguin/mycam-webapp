@@ -1,87 +1,74 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/features/auth/authContext";
-import { usePwaInstall } from "@/features/pwa/usePwaInstall";
-import { useRealtime } from "@/features/realtime/realtimeContext";
-import { requestNotificationPermission } from "@/features/realtime/systemNotification";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { NotificationPrompt } from "@/features/realtime/NotificationPrompt";
 import { Alert } from "@/shared/ui/Form";
 import { FullScreenLoader } from "@/shared/ui/FullScreenLoader";
-import { Toast } from "@/shared/ui/Toast";
-import { AddCameraCard, CameraCard } from "./CameraCard";
+import { Icon } from "@/shared/ui/Icon";
+import { PageTitle } from "@/shared/ui/PageTitle";
+import { CameraTile } from "./CameraTile";
 import { useCameras, type CameraView } from "./useCameras";
 import styles from "./HomePage.module.css";
 
+/** Résumé lisible d'un coup d'œil : « 2 caméras en ligne sur 3 ». */
+const summary = (cameras: CameraView[]): string => {
+  const online = cameras.filter((camera) => camera.isOnline).length;
+  if (cameras.length === 0) return "Ajoutez votre première caméra pour surveiller votre domicile.";
+  if (online === cameras.length)
+    return cameras.length === 1 ? "Votre caméra est en ligne." : "Toutes vos caméras sont en ligne.";
+  if (online === 0) return cameras.length === 1 ? "Votre caméra est hors ligne." : "Aucune caméra n'est en ligne.";
+  return `${online} caméra${online > 1 ? "s" : ""} en ligne sur ${cameras.length}.`;
+};
+
+function AddCameraLink() {
+  return (
+    <Link to="/add-camera" className={styles.addButton}>
+      <Icon name="plus" size={18} />
+      Ajouter une caméra
+    </Link>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className={styles.empty}>
+      <Icon name="camera" size={36} />
+      <h2 className={styles.emptyTitle}>Aucune caméra pour l'instant</h2>
+      <p>Branchez votre caméra, puis saisissez le code imprimé sur son étiquette.</p>
+      <AddCameraLink />
+    </div>
+  );
+}
+
 export function HomePage() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const { lastNotification } = useRealtime();
-  const { cameras, loading, error, remove } = useCameras();
-  const { canInstall, install } = usePwaInstall();
-  const [pendingRemoval, setPendingRemoval] = useState<CameraView | null>(null);
+  const { user } = useAuth();
+  const { cameras, loading, error } = useCameras();
 
-  useEffect(requestNotificationPermission, []);
-
-  const handleLogout = async () => {
-    await logout();
-    navigate("/");
-  };
-
-  const confirmRemoval = async () => {
-    if (!pendingRemoval) return;
-    await remove(pendingRemoval.id);
-    setPendingRemoval(null);
-  };
-
-  if (loading) return <FullScreenLoader />;
+  if (loading) return <FullScreenLoader label="Chargement de vos caméras…" />;
 
   return (
-    <main className={styles.page}>
-      {lastNotification && <Toast title={lastNotification.cameraName} message={lastNotification.message} />}
-
-      <header className={styles.topbar}>
-        <div>
-          {canInstall && (
-            <button type="button" className={`${styles.topbarButton} ${styles.install}`} onClick={install}>
-              📲 Installer l'application
-            </button>
-          )}
-        </div>
-        <button type="button" className={`${styles.topbarButton} ${styles.logout}`} onClick={handleLogout}>
-          Déconnexion
-        </button>
-      </header>
-
-      <h1 className={styles.greeting}>Bonjour {user?.firstname}</h1>
+    <>
+      <PageTitle
+        title={`Bonjour ${user?.firstname ?? ""}`}
+        description={summary(cameras)}
+        actions={cameras.length > 0 && <AddCameraLink />}
+      />
 
       {error && (
-        <div className={styles.error}>
-          <Alert>{error}</Alert>
+        <div className={styles.notice}>
+          <Alert>{error} Les informations affichées peuvent dater.</Alert>
         </div>
       )}
+      <NotificationPrompt />
 
-      <ul className={styles.grid} aria-label="Mes caméras">
-        {cameras.map((camera) => (
-          <CameraCard
-            key={camera.id}
-            camera={camera}
-            onOpen={() => navigate(`/stream/${camera.id}`)}
-            onRemove={() => setPendingRemoval(camera)}
-          />
-        ))}
-        <AddCameraCard onClick={() => navigate("/add-camera")} />
-      </ul>
-
-      {pendingRemoval && (
-        <ConfirmDialog
-          title="Retirer la caméra"
-          confirmLabel="Retirer"
-          onConfirm={confirmRemoval}
-          onCancel={() => setPendingRemoval(null)}
-        >
-          Voulez-vous vraiment retirer la caméra <strong>{pendingRemoval.name}</strong> de votre compte ?
-        </ConfirmDialog>
+      {cameras.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <ul className={styles.grid} aria-label="Mes caméras">
+          {cameras.map((camera) => (
+            <CameraTile key={camera.id} camera={camera} />
+          ))}
+        </ul>
       )}
-    </main>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
 import { errorMessage } from "@/shared/api/httpClient";
 import { camerasApi } from "@/features/cameras/camerasApi";
 import { MjpegParser } from "./mjpegParser";
@@ -26,11 +26,14 @@ const createFrameRenderer = (canvasRef: RefObject<HTMLCanvasElement | null>) => 
 
 /**
  * Lit le direct MJPEG d'une caméra et l'affiche dans `canvasRef`.
- * Le flux est coupé quand le composant est démonté ou que `cameraId` change.
+ * Le flux est coupé quand le composant est démonté ou que `cameraId` change ;
+ * `retry()` relance la connexion (bouton « Réessayer », retour en ligne de la caméra).
  */
 export const useMjpegStream = (cameraId: number | null, canvasRef: RefObject<HTMLCanvasElement | null>) => {
   const [status, setStatus] = useState<StreamStatus>("idle");
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
   useEffect(() => {
     if (cameraId === null) return;
@@ -62,7 +65,7 @@ export const useMjpegStream = (cameraId: number | null, canvasRef: RefObject<HTM
     });
 
     return () => controller.abort();
-  }, [cameraId, canvasRef]);
+  }, [cameraId, canvasRef, attempt]);
 
-  return { status, error };
+  return { status, error, retry };
 };

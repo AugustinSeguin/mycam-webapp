@@ -17,18 +17,26 @@ src/
 ├── main.tsx                     point d'entrée
 ├── app/
 │   ├── App.tsx                  fournisseurs globaux + table des routes
-│   └── routeGuards.tsx          ProtectedRoute / PublicOnlyRoute
+│   ├── AppShell.tsx             navigation (latérale ≥ 960 px, onglets en bas sur téléphone) + alerte temps réel
+│   ├── routeGuards.tsx          ProtectedRoute / PublicOnlyRoute
+│   └── redirect.ts              retour à la page demandée après connexion (lien du QR code)
 ├── features/
 │   ├── auth/                    authApi, AuthProvider + authContext (useAuth), LoginPage
-│   ├── realtime/                realtimeClient (Socket.IO), RealtimeProvider + realtimeContext, notifications système
-│   ├── cameras/                 camerasApi, useCameras, CameraCard, HomePage, AddCameraPage
-│   ├── stream/                  StreamPage, useMjpegStream, mjpegParser, useCanvasRecorder, downloads
+│   ├── realtime/                realtimeClient (Socket.IO), RealtimeProvider + realtimeContext,
+│   │                            notifications système, NotificationPrompt
+│   ├── cameras/                 camerasApi, useCameras, useCamera, HomePage + CameraTile,
+│   │                            CameraPage + CameraSettings, AddCameraPage (?code=)
+│   ├── alerts/                  useAlertHistory, AlertHistory (historique paginé, groupé par jour)
+│   ├── stream/                  LiveMonitor, useMjpegStream, mjpegParser, useCanvasRecorder, useFullscreen, downloads
+│   ├── account/                 accountApi, AccountPage, ChangePasswordForm
 │   └── pwa/                     usePwaInstall
 ├── shared/
 │   ├── api/httpClient.ts        fetch + cookies + erreurs (ApiError) + session expirée
 │   ├── storage.ts               cache local non sensible (liste des caméras)
-│   └── ui/                      composants réutilisables : Form (TextField, PrimaryButton, Alert), PageHeader,
-│                                ConfirmDialog, Toast, FullScreenLoader
+│   ├── format/dates.ts          formats de dates en français (testés)
+│   ├── hooks/useNow.ts          horloge (incrustation du direct, durée d'enregistrement)
+│   └── ui/                      composants réutilisables : Form (TextField, Button, Switch, Alert…), Icon,
+│                                BrandMark, PageTitle, StatusDot, ConfirmDialog, Toast, FullScreenLoader
 └── styles/global.css            jetons de design (couleurs, rayons), reset
 ```
 
@@ -51,7 +59,8 @@ Import absolu : `@/…` = `src/…` (configuré dans `vite.config.ts` et `tsconf
 flowchart TD
   AuthProvider -- "status: loading | authenticated | anonymous" --> RealtimeProvider
   AuthProvider --> routeGuards
-  RealtimeProvider -- "lastNotification, cameraStatus" --> HomePage
+  RealtimeProvider -- "lastNotification, cameraStatus" --> AppShell
+  RealtimeProvider -- "subscribeNotifications()" --> useAlertHistory
   httpClient -- "401 → mycam:session-expired" --> AuthProvider
 ```
 
@@ -61,21 +70,23 @@ flowchart TD
 | Connexion temps réel             | `RealtimeProvider` | ouverte quand `status === "authenticated"`      |
 | Dernière alerte, statut en ligne | `RealtimeProvider` | évènements Socket.IO                            |
 | Liste des caméras                | `useCameras`       | `GET /cameras`, cache `localStorage` hors ligne |
+| Une caméra et ses réglages       | `useCamera`        | `GET /cameras`, `PATCH /cameras/:id`            |
+| Historique des alertes           | `useAlertHistory`  | `GET /cameras/:id/notifications` + temps réel   |
 | Direct                           | `useMjpegStream`   | flux `GET /cameras/:id/live`                    |
 
 ## Flux du direct
 
 ```mermaid
 sequenceDiagram
-  participant StreamPage
+  participant LiveMonitor
   participant useMjpegStream
   participant API
-  StreamPage->>useMjpegStream: cameraId, canvasRef
+  LiveMonitor->>useMjpegStream: cameraId, canvasRef
   useMjpegStream->>API: fetch /cameras/:id/live (cookie)
   loop morceaux réseau
     API-->>useMjpegStream: octets multipart
     useMjpegStream->>useMjpegStream: MjpegParser.push() → images JPEG
-    useMjpegStream->>StreamPage: createImageBitmap + drawImage (dernière image seulement)
+    useMjpegStream->>LiveMonitor: createImageBitmap + drawImage (dernière image seulement)
   end
 ```
 
@@ -84,12 +95,18 @@ navigateur : WebM ou MP4).
 
 ## Routes
 
-| Chemin              | Page          | Accès                                         |
-| ------------------- | ------------- | --------------------------------------------- |
-| `/`                 | LoginPage     | visiteurs (redirige vers `/home` si connecté) |
-| `/home`             | HomePage      | connecté                                      |
-| `/add-camera`       | AddCameraPage | connecté                                      |
-| `/stream/:cameraId` | StreamPage    | connecté (l'API vérifie l'accès à la caméra)  |
+| Chemin         | Page          | Accès                                                       |
+| -------------- | ------------- | ----------------------------------------------------------- |
+| `/`            | LoginPage     | visiteurs ; après connexion, retour à la page demandée      |
+| `/home`        | HomePage      | connecté                                                    |
+| `/add-camera`  | AddCameraPage | connecté ; `?code=` prérempli par le QR code de l'étiquette |
+| `/cameras/:id` | CameraPage    | connecté (l'API vérifie l'accès à la caméra)                |
+| `/stream/:id`  | redirection   | ancienne adresse, renvoie vers `/cameras/:id`               |
+| `/account`     | AccountPage   | connecté                                                    |
+
+## Interface
+
+Voir [DESIGN.md](DESIGN.md) : palette, typographies, mise en page et principes.
 
 ## Technologies
 

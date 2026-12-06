@@ -1,0 +1,94 @@
+.tile {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-screen);
+  background: var(--cocoa);
+  color: var(--text-on-dark);
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.15s ease;
+}
+
+/* Vignettage discret : évoque un moniteur sans imiter une image. */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+.offline {
+  background: #4a3a35;
+  color: var(--text-on-dark-soft);
+}
+
+@media (hover: hover) {
+  .tile:hover .screen {
+    outline-color: var(--brick);
+  }
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible .screen {
+  outline-color: var(--brick);
+}
+
+.status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.online .cue {
+  font-weight: 700;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 2px 0;
+}
+
+.name {
+  font-weight: 700;
+  font-size: var(--fs-lead);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--text-soft);
+  font-size: var(--fs-small);
+}
+
+.alerts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

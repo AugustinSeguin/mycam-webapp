@@ -1,41 +1,97 @@
 .toast {
   position: fixed;
-  top: 20px;
-  left: 20px;
-  right: 20px;
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-left: 6px solid var(--primary-color);
-  border-radius: 12px;
-  padding: 16px;
+  z-index: 50;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  margin-inline: auto;
+  max-width: 460px;
   display: flex;
   align-items: center;
   gap: 12px;
-  z-index: 1000;
-  animation: slideDown 0.3s ease;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  padding: 12px 10px 12px 14px;
+  border-radius: var(--radius-panel);
+  background: var(--cocoa);
+  color: var(--text-on-dark);
+  box-shadow: 0 12px 32px rgba(36, 19, 15, 0.35);
+  animation: drop-in 0.25s ease-out;
 }
 
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+/* Grand écran : en bas à droite, loin des actions de l'en-tête. */
+@media (min-width: 960px) {
+  .toast {
+    top: auto;
+    bottom: 24px;
+    left: auto;
+    right: 24px;
+    margin: 0;
   }
 }
 
 .icon {
-  font-size: 24px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--signal-live);
+  color: var(--white);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
 }
 
 .title {
   display: block;
-  color: var(--primary-color);
 }
 
 .message {
-  font-size: 14px;
+  color: var(--text-on-dark-soft);
+  font-size: var(--fs-small);
+}
+
+.action {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid rgba(251, 238, 232, 0.4);
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-weight: 700;
+  color: var(--text-on-dark);
+}
+
+.action:hover {
+  border-color: var(--text-on-dark);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-on-dark-soft);
+}
+
+.close:hover {
+  color: var(--text-on-dark);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline-color: var(--text-on-dark);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }

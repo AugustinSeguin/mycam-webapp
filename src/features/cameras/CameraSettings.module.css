@@ -1,0 +1,34 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.title {
+  font-size: var(--fs-lead);
+}
+
+.rename {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rename > div {
+  align-self: stretch;
+}
+
+.note {
+  color: var(--text-soft);
+  font-size: var(--fs-small);
+}
+
+.removal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}

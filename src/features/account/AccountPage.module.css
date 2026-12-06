@@ -1,0 +1,35 @@
+.sections {
+  max-width: 880px;
+}
+
+/* Titre de section à gauche, contenu à droite sur grand écran : lecture en colonne, pas en cartes. */
+.section {
+  display: grid;
+  gap: 12px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.sectionTitle {
+  font-size: var(--fs-lead);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (min-width: 960px) {
+  .section {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+  }
+}

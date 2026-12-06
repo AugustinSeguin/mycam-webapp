@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/features/auth/authContext";
 import { connectRealtime, type NotificationEvent } from "./realtimeClient";
 import { RealtimeContext } from "./realtimeContext";
@@ -14,6 +14,7 @@ export function RealtimeProvider({ children }: Readonly<{ children: ReactNode }>
   const { status } = useAuth();
   const [lastNotification, setLastNotification] = useState<NotificationEvent | null>(null);
   const [cameraStatus, setCameraStatus] = useState<Record<number, boolean>>({});
+  const listeners = useRef(new Set<(notification: NotificationEvent) => void>());
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -21,6 +22,7 @@ export function RealtimeProvider({ children }: Readonly<{ children: ReactNode }>
       onNotification: (notification) => {
         setLastNotification(notification);
         showSystemNotification(notification);
+        listeners.current.forEach((listener) => listener(notification));
       },
       onCameraStatus: ({ cameraId, online }) => setCameraStatus((previous) => ({ ...previous, [cameraId]: online })),
     });
@@ -36,6 +38,19 @@ export function RealtimeProvider({ children }: Readonly<{ children: ReactNode }>
     return () => clearTimeout(timer);
   }, [lastNotification]);
 
-  const value = useMemo(() => ({ lastNotification, cameraStatus }), [lastNotification, cameraStatus]);
+  const dismissNotification = useCallback(() => setLastNotification(null), []);
+
+  const subscribeNotifications = useCallback((listener: (notification: NotificationEvent) => void) => {
+    const current = listeners.current;
+    current.add(listener);
+    return () => {
+      current.delete(listener);
+    };
+  }, []);
+
+  const value = useMemo(
+    () => ({ lastNotification, cameraStatus, dismissNotification, subscribeNotifications }),
+    [lastNotification, cameraStatus, dismissNotification, subscribeNotifications],
+  );
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>;
 }

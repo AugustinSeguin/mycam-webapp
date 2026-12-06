@@ -1,0 +1,70 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mark {
+  flex: none;
+}
+
+.ring {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.lens {
+  stroke: none;
+}
+
+.dot {
+  fill: var(--signal-live);
+}
+
+.light {
+  color: var(--text-on-dark);
+}
+
+.light .ring {
+  stroke: var(--text-on-dark);
+}
+
+.light .lens {
+  fill: var(--brick);
+}
+
+.dark {
+  color: var(--brown);
+}
+
+.dark .ring {
+  stroke: var(--brown);
+}
+
+.dark .lens {
+  fill: var(--brick);
+}
+
+.small .mark {
+  width: 28px;
+  height: 28px;
+}
+
+.small .word {
+  font-size: var(--fs-lead);
+}
+
+.large {
+  gap: 14px;
+}
+
+.large .mark {
+  width: 48px;
+  height: 48px;
+}
+
+.large .word {
+  font-size: var(--fs-display);
+}

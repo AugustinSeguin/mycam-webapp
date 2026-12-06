@@ -1,0 +1,53 @@
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font-size: var(--fs-lead);
+}
+
+.empty {
+  color: var(--text-soft);
+  font-size: var(--fs-small);
+}
+
+.dayLabel {
+  margin-bottom: 6px;
+  color: var(--text-soft);
+  font-size: var(--fs-small);
+}
+
+.list {
+  list-style: none;
+  border-left: 2px solid var(--line-strong);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 7px 0 7px 16px;
+}
+
+/* Repère sur la ligne de temps : la liste est réellement chronologique. */
+.item::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--peach);
+  border-radius: 50%;
+  background: var(--brick);
+  transform: translateY(-50%);
+}
+
+.time {
+  flex: none;
+  width: 3.2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

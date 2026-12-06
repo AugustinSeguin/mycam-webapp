@@ -1,0 +1,19 @@
+.prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 28px;
+  padding: 14px 16px;
+  border-radius: var(--radius-panel);
+  background: var(--peach-deep);
+}
+
+.prompt > svg {
+  flex: none;
+  color: var(--brick);
+}
+
+.text {
+  flex: 1 1 280px;
+}

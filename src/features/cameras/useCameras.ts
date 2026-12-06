@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { errorMessage } from "@/shared/api/httpClient";
 import { useRealtime } from "@/features/realtime/realtimeContext";
 import { camerasApi, type Camera } from "./camerasApi";
@@ -8,7 +8,11 @@ export interface CameraView extends Camera {
   isOnline: boolean;
 }
 
-/** Caméras de l'utilisateur : chargement (avec repli sur le cache hors ligne), suppression, état en ligne. */
+/** Caméras en ligne d'abord (celles qu'on peut regarder), puis par nom. */
+const byAvailability = (a: CameraView, b: CameraView): number =>
+  Number(b.isOnline) - Number(a.isOnline) || a.name.localeCompare(b.name, "fr");
+
+/** Caméras de l'utilisateur, avec repli sur le cache hors ligne et état en ligne en temps réel. */
 export const useCameras = () => {
   const { cameraStatus } = useRealtime();
   const [cameras, setCameras] = useState<Camera[]>([]);
@@ -26,19 +30,9 @@ export const useCameras = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const remove = useCallback(async (cameraId: number) => {
-    try {
-      await camerasApi.remove(cameraId);
-      setCameras((current) => current.filter((camera) => camera.id !== cameraId));
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  }, []);
+  const views: CameraView[] = cameras
+    .map((camera) => ({ ...camera, isOnline: cameraStatus[camera.id] ?? camera.online }))
+    .sort(byAvailability);
 
-  const views: CameraView[] = cameras.map((camera) => ({
-    ...camera,
-    isOnline: cameraStatus[camera.id] ?? camera.online,
-  }));
-
-  return { cameras: views, loading, error, remove };
+  return { cameras: views, loading, error };
 };

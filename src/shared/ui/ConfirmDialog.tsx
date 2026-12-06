@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { Button } from "./Form";
 import styles from "./ConfirmDialog.module.css";
 
 interface ConfirmDialogProps {
@@ -21,17 +22,17 @@ export function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCanc
 
   return (
     <dialog ref={dialogRef} className={styles.dialog} onCancel={onCancel} aria-labelledby="confirm-dialog-title">
-      <h3 id="confirm-dialog-title" className={styles.title}>
+      <h2 id="confirm-dialog-title" className={styles.title}>
         {title}
-      </h3>
+      </h2>
       <div className={styles.message}>{children}</div>
       <div className={styles.actions}>
-        <button type="button" className={styles.cancel} onClick={onCancel}>
+        <Button variant="secondary" onClick={onCancel}>
           Annuler
-        </button>
-        <button type="button" className={styles.confirm} onClick={onConfirm}>
+        </Button>
+        <Button variant="danger" onClick={onConfirm} className={styles.confirm}>
           {confirmLabel}
-        </button>
+        </Button>
       </div>
     </dialog>
   );

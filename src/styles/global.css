@@ -1,24 +1,61 @@
 /* Styles globaux : jetons de design, reset et éléments de base.
-   Le style des composants est dans leurs fichiers *.module.css (portée locale). */
-:root {
-  --bg-color: #ffe9e0;
-  --primary-color: #47241d;
-  --secondary-color: #47241d;
-  --text-color: #47241d;
-  --white: #ffffff;
-  --error-color: #ff4757;
-  --success-color: #2e7d32;
-  --muted-color: #9e9e9e;
-  --border-color: rgba(130, 69, 60, 0.2);
-  --shadow-soft: 0 10px 25px rgba(130, 69, 60, 0.1);
-  --radius-md: 10px;
-  --radius-lg: 20px;
+   Le style des composants est dans leurs fichiers *.module.css (portée locale).
 
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, system-ui, sans-serif;
+   Palette (charte MyCam) :
+   - cacao  : salle de visionnage sombre (vidéo, navigation)
+   - brun   : texte
+   - brique : actions principales
+   - pêche  : fond de page ; lait : surfaces
+   - vert / rouge : signaux fonctionnels uniquement (en ligne, direct, enregistrement, erreur) */
+:root {
+  --cocoa: #24130f;
+  --cocoa-raised: #36201a;
+  --brown: #47241d;
+  --brick: #82453c;
+  --brick-hover: #6d3830;
+  --peach: #fce6dc;
+  --peach-deep: #f6d4c5;
+  --milk: #fff8f5;
+  --white: #ffffff;
+
+  --text: var(--brown);
+  --text-soft: #7a5a52;
+  --text-on-dark: #fbeee8;
+  --text-on-dark-soft: #c9ada4;
+  --line: rgba(71, 36, 29, 0.14);
+  --line-strong: rgba(71, 36, 29, 0.28);
+
+  --signal-online: #2f9e61;
+  --signal-live: #d8342c;
+  --danger: #b3261e;
+  --danger-surface: #fde3e1;
+  --success: #24724a;
+
+  /* Arrondis hiérarchisés : écrans vidéo > panneaux > contrôles */
+  --radius-screen: 14px;
+  --radius-panel: 10px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  /* Échelle typographique (base 17 px, rapport ~1,25) */
+  --fs-small: 0.875rem;
+  --fs-body: 1rem;
+  --fs-lead: 1.1875rem;
+  --fs-title: 1.5rem;
+  --fs-display: 2.125rem;
+
+  --font-ui: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-osd: "IBM Plex Mono", ui-monospace, monospace;
+
+  --nav-width: 232px;
+  --tabbar-height: 64px;
+
+  font-family: var(--font-ui);
+  font-size: 106.25%; /* 17 px */
   line-height: 1.5;
   color-scheme: light;
-  color: var(--text-color);
-  background-color: var(--bg-color);
+  color: var(--text);
+  background-color: var(--peach);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -38,30 +75,54 @@ body {
   overscroll-behavior-y: contain;
 }
 
-@supports (padding: env(safe-area-inset-bottom)) {
-  body {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }
 
 button {
-  font-family: inherit;
   cursor: pointer;
   user-select: none;
 }
 
-input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--secondary-color);
-  outline-offset: 2px;
+button:disabled {
+  cursor: not-allowed;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
+a {
+  color: var(--brick);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brick);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

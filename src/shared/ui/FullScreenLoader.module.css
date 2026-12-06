@@ -1,17 +1,19 @@
 .loader {
+  min-height: 60vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  height: 100vh;
-  color: var(--secondary-color);
-  font-size: 18px;
-  gap: 20px;
+  justify-content: center;
+  gap: 14px;
+  color: var(--text-soft);
 }
 
-.logo {
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
-  animation: pulse 1.5s ease-in-out infinite;
+.mark {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
 }

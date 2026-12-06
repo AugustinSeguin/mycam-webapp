@@ -12,13 +12,13 @@ const supportedMimeType = (): string | undefined =>
 /** Enregistre le contenu d'un canvas en vidéo et la télécharge à l'arrêt. */
 export const useCanvasRecorder = (canvasRef: RefObject<HTMLCanvasElement | null>, fileNamePrefix: string) => {
   const recorderRef = useRef<MediaRecorder | null>(null);
-  const [isRecording, setIsRecording] = useState(false);
+  const [startedAt, setStartedAt] = useState<Date | null>(null);
   const mimeType = supportedMimeType();
 
   const stop = useCallback(() => {
     recorderRef.current?.stop();
     recorderRef.current = null;
-    setIsRecording(false);
+    setStartedAt(null);
   }, []);
 
   const start = useCallback(() => {
@@ -38,10 +38,10 @@ export const useCanvasRecorder = (canvasRef: RefObject<HTMLCanvasElement | null>
     };
     recorder.start();
     recorderRef.current = recorder;
-    setIsRecording(true);
+    setStartedAt(new Date());
   }, [canvasRef, fileNamePrefix, mimeType]);
 
   useEffect(() => stop, [stop]); // arrêt propre si l'on quitte l'écran en cours d'enregistrement
 
-  return { isSupported: Boolean(mimeType), isRecording, start, stop };
+  return { isSupported: Boolean(mimeType), isRecording: startedAt !== null, startedAt, start, stop };
 };

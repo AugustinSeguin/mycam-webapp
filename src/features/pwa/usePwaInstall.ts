@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -6,26 +6,44 @@ interface InstallPromptEvent extends Event {
 }
 
 /**
- * Bouton « Installer l'application » (Android/Chrome). Sur iOS, l'installation passe par
+ * L'évènement `beforeinstallprompt` est émis une seule fois, au chargement : on le capture dès
+ * l'import du module, et non au montage d'un écran qui peut s'ouvrir bien plus tard.
+ */
+let deferredPrompt: InstallPromptEvent | null = null;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
+
+globalThis.addEventListener?.("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredPrompt = event as InstallPromptEvent;
+  notify();
+});
+
+globalThis.addEventListener?.("appinstalled", () => {
+  deferredPrompt = null;
+  notify();
+});
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/**
+ * Bouton « Installer l'application » (Android, Chrome, Edge). Sur iOS, l'installation passe par
  * « Partager > Sur l'écran d'accueil » : `canInstall` reste false.
  */
 export const usePwaInstall = () => {
-  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
-
-  useEffect(() => {
-    const capture = (event: Event) => {
-      event.preventDefault();
-      setPromptEvent(event as InstallPromptEvent);
-    };
-    globalThis.addEventListener("beforeinstallprompt", capture);
-    return () => globalThis.removeEventListener("beforeinstallprompt", capture);
-  }, []);
+  const prompt = useSyncExternalStore(subscribe, () => deferredPrompt);
 
   const install = useCallback(async () => {
-    if (!promptEvent) return;
-    await promptEvent.prompt();
-    if ((await promptEvent.userChoice).outcome === "accepted") setPromptEvent(null);
-  }, [promptEvent]);
+    if (!prompt) return;
+    await prompt.prompt();
+    if ((await prompt.userChoice).outcome === "accepted") {
+      deferredPrompt = null;
+      notify();
+    }
+  }, [prompt]);
 
-  return { canInstall: promptEvent !== null, install };
+  return { canInstall: prompt !== null, install };
 };
