@@ -2,12 +2,12 @@
 
 ## Vue d'ensemble
 
-| Élément           | Valeur                                                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| Type              | fichiers statiques (`dist/`) servis par Nginx                                                                  |
-| Serveur           | VPS OVH (`ssh ovh`), dossier = secret GitHub `VPS_TARGET_PATH` (ex. `/var/www/mycam`)                          |
+| Élément           | Valeur                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Type              | fichiers statiques (`dist/`) servis par Nginx                                                                      |
+| Serveur           | VPS OVH (`ssh ovh`), dossier = secret GitHub `VPS_TARGET_PATH` (ex. `/var/www/mycam`)                              |
 | URL               | `https://app.mycam.cleanascode.fr` (à adapter ; même domaine que l'API, indispensable au cookie `SameSite=Strict`) |
-| Variable de build | `VITE_API_URL` (variable de dépôt GitHub, publique)                                                            |
+| Variable de build | `VITE_API_URL` (variable de dépôt GitHub, publique)                                                                |
 
 ## Branches et CI/CD
 
