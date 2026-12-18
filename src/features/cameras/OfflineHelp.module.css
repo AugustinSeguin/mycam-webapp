@@ -1,0 +1,30 @@
+.help {
+  padding: 18px 20px;
+  border-left: 4px solid var(--brick);
+  border-radius: var(--radius-panel);
+  background: var(--peach-deep);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: var(--fs-lead);
+}
+
+.title svg {
+  color: var(--brick);
+}
+
+/* Étapes réellement ordonnées : de la cause la plus fréquente à la plus rare. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 1.3em;
+}
+
+.steps strong {
+  color: var(--brown);
+}

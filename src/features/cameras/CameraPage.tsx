@@ -6,6 +6,7 @@ import { FullScreenLoader } from "@/shared/ui/FullScreenLoader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { StatusDot } from "@/shared/ui/StatusDot";
 import { CameraSettings } from "./CameraSettings";
+import { OfflineHelp } from "./OfflineHelp";
 import { useCamera } from "./useCamera";
 import styles from "./CameraPage.module.css";
 
@@ -55,6 +56,7 @@ export function CameraPage() {
           <LiveMonitor cameraId={camera.id} cameraName={camera.name} isOnline={isOnline} />
         </div>
         <aside className={styles.side} aria-label="Alertes et réglages">
+          {!isOnline && <OfflineHelp />}
           <div className={`${styles.panel} ${styles.historyPanel}`}>
             <AlertHistory cameraId={camera.id} />
           </div>

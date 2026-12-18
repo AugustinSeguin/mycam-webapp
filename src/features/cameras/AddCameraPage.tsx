@@ -18,18 +18,20 @@ function SetupSteps() {
       </h2>
       <ol className={styles.stepList}>
         <li>
-          <strong>Branchez la caméra</strong> là où vous voulez surveiller, près de votre box.
+          <strong>Branchez la caméra</strong> là où vous voulez surveiller. Si elle a été préparée pour votre Wi-Fi,
+          elle se connecte toute seule en une minute.
         </li>
         <li>
-          <strong>Attendez une minute.</strong> Si elle a été préparée pour votre Wi-Fi, elle se connecte toute seule.
+          <strong>Sinon, appuyez sur le bouton WPS de votre box</strong> dans les 2 minutes qui suivent le branchement,
+          pendant que la petite LED rouge de la caméra clignote.
         </li>
         <li>
-          <strong>Sinon, connectez-la à votre Wi-Fi</strong> : scannez le premier QR code de l'étiquette avec votre
-          téléphone, puis choisissez votre box dans la liste et saisissez sa clé Wi-Fi.
+          <strong>Box sans bouton WPS ?</strong> Scannez le QR code « Wi-Fi » de l'étiquette avec votre téléphone, puis
+          choisissez votre box dans la liste.
         </li>
         <li>
-          <strong>Ajoutez-la ici</strong> avec le code de l'étiquette, ou scannez le second QR code : le code sera
-          rempli automatiquement.
+          <strong>Ajoutez-la ici</strong> avec le code de l'étiquette, ou scannez son QR code « Ajouter » : le code sera
+          rempli tout seul.
         </li>
       </ol>
     </aside>
