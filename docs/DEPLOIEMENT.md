@@ -6,7 +6,7 @@
 | ----------------- | -------------------------------------------------------------------------------------------------------------- |
 | Type              | fichiers statiques (`dist/`) servis par Nginx                                                                  |
 | Serveur           | VPS OVH (`ssh ovh`), dossier = secret GitHub `VPS_TARGET_PATH` (ex. `/var/www/mycam`)                          |
-| URL               | `https://mycam.cleanascode.fr` (à adapter ; même domaine que l'API, indispensable au cookie `SameSite=Strict`) |
+| URL               | `https://app.mycam.cleanascode.fr` (à adapter ; même domaine que l'API, indispensable au cookie `SameSite=Strict`) |
 | Variable de build | `VITE_API_URL` (variable de dépôt GitHub, publique)                                                            |
 
 ## Branches et CI/CD
@@ -27,7 +27,7 @@ Configuration GitHub (Settings > Secrets and variables > Actions) :
 
 ```nginx
 server {
-    server_name mycam.cleanascode.fr;
+    server_name app.mycam.cleanascode.fr;
     listen 443 ssl;   # certbot
     root /var/www/mycam;
     index index.html;
