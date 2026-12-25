@@ -30,5 +30,10 @@ export default tseslint.config(
     files: ["test/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
+  {
+    // Scripts importés dans le service worker (notifications push)
+    files: ["public/**/*.js"],
+    languageOptions: { globals: globals.serviceworker, sourceType: "script" },
+  },
   prettier,
 );

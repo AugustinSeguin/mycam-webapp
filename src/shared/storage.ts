@@ -2,7 +2,7 @@
  * Données locales NON sensibles (aucun jeton) : cache de la liste des caméras pour l'affichage hors ligne.
  * Toutes les clés passent par ici pour pouvoir être purgées d'un coup à la déconnexion.
  */
-const KEYS = { cameras: "cameras" } as const;
+const KEYS = { cameras: "cameras", pushPromptDismissed: "pushPromptDismissed" } as const;
 /** Anciennes versions : jeton et utilisateur en localStorage (supprimés à la première occasion). */
 const LEGACY_KEYS = ["token", "user"];
 

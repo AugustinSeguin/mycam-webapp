@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { pushManager } from "@/features/push/pushManager";
 import { ApiError, SESSION_EXPIRED_EVENT } from "@/shared/api/httpClient";
 import { clearLocalData } from "@/shared/storage";
 import { authApi, type User } from "./authApi";
@@ -41,6 +42,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   const logout = useCallback(async () => {
     try {
+      await pushManager.forgetThisDevice(); // tant que la session existe encore côté serveur
       await authApi.logout();
     } finally {
       signOutLocally();

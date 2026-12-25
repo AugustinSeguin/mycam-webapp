@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useAuth } from "@/features/auth/authContext";
 import { connectRealtime, type NotificationEvent } from "./realtimeClient";
 import { RealtimeContext } from "./realtimeContext";
-import { showSystemNotification } from "./systemNotification";
 
 const NOTIFICATION_DISPLAY_MS = 8000;
 
@@ -21,7 +20,6 @@ export function RealtimeProvider({ children }: Readonly<{ children: ReactNode }>
     const disconnect = connectRealtime({
       onNotification: (notification) => {
         setLastNotification(notification);
-        showSystemNotification(notification);
         listeners.current.forEach((listener) => listener(notification));
       },
       onCameraStatus: ({ cameraId, online }) => setCameraStatus((previous) => ({ ...previous, [cameraId]: online })),

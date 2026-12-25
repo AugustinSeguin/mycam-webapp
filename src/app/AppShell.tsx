@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/authContext";
+import { pushManager } from "@/features/push/pushManager";
 import { useRealtime } from "@/features/realtime/realtimeContext";
 import { BrandMark } from "@/shared/ui/BrandMark";
 import { Icon, type IconName } from "@/shared/ui/Icon";
@@ -21,6 +23,11 @@ export function AppShell() {
   const { user, logout } = useAuth();
   const { lastNotification, dismissNotification } = useRealtime();
   const { pathname } = useLocation();
+
+  // Réabonne cet appareil si le serveur l'a oublié (mot de passe changé, abonnement nettoyé…).
+  useEffect(() => {
+    void pushManager.resync();
+  }, []);
 
   const handleLogout = async () => {
     await logout();

@@ -15,5 +15,14 @@
 }
 
 .text {
+  display: flex;
   flex: 1 1 280px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

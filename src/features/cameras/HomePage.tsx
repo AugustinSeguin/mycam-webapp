@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "@/features/auth/authContext";
-import { NotificationPrompt } from "@/features/realtime/NotificationPrompt";
+import { PushPrompt } from "@/features/push/PushPrompt";
 import { Alert } from "@/shared/ui/Form";
 import { FullScreenLoader } from "@/shared/ui/FullScreenLoader";
 import { Icon } from "@/shared/ui/Icon";
@@ -58,7 +58,7 @@ export function HomePage() {
           <Alert>{error} Les informations affichées peuvent dater.</Alert>
         </div>
       )}
-      <NotificationPrompt />
+      <PushPrompt />
 
       {cameras.length === 0 ? (
         <EmptyState />

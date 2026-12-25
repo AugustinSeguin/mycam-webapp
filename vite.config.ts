@@ -38,6 +38,8 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png}"],
         // Les appels à l'API (session, flux vidéo) ne doivent jamais être servis depuis le cache.
         navigateFallbackDenylist: [/^\/api\//],
+        // Réception et affichage des notifications push (public/push-sw.js).
+        importScripts: ["push-sw.js"],
       },
     }),
   ],

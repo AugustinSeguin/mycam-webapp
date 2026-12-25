@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/authContext";
 import { usePwaInstall } from "@/features/pwa/usePwaInstall";
-import { useNotificationPermission } from "@/features/realtime/useNotificationPermission";
+import { PushSettings } from "@/features/push/PushSettings";
 import { errorMessage } from "@/shared/api/httpClient";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { Alert, Button } from "@/shared/ui/Form";
@@ -22,25 +22,10 @@ function Section({ id, title, children }: Readonly<{ id: string; title: string; 
   );
 }
 
-const PERMISSION_TEXT = {
-  granted: "Les notifications sont activées sur cet appareil.",
-  denied: "Les notifications sont bloquées. Autorisez-les pour MyCam dans les réglages de votre navigateur.",
-  unsupported: "Ce navigateur ne permet pas les notifications. Installez l'application pour les recevoir.",
-  default: "Recevez une notification quand une caméra détecte un mouvement.",
-} as const;
-
 function NotificationsSection() {
-  const { permission, request } = useNotificationPermission();
   return (
     <Section id="account-notifications" title="Notifications">
-      <p>{PERMISSION_TEXT[permission]}</p>
-      {permission === "default" && (
-        <div>
-          <Button variant="secondary" icon="bell" onClick={() => void request()}>
-            Activer les notifications
-          </Button>
-        </div>
-      )}
+      <PushSettings />
     </Section>
   );
 }

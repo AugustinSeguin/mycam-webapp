@@ -22,8 +22,10 @@ src/
 │   └── redirect.ts              retour à la page demandée après connexion (lien du QR code)
 ├── features/
 │   ├── auth/                    authApi, AuthProvider + authContext (useAuth), LoginPage
-│   ├── realtime/                realtimeClient (Socket.IO), RealtimeProvider + realtimeContext,
-│   │                            notifications système, NotificationPrompt
+│   ├── realtime/                realtimeClient (Socket.IO), RealtimeProvider + realtimeContext
+│   ├── push/                    notifications push : pushSupport (détection, iPhone), pushApi, pushManager
+│   │                            (activer / désactiver / resynchroniser), usePushNotifications,
+│   │                            PushSettings (Mon compte), PushPrompt (accueil), PushHelp
 │   ├── cameras/                 camerasApi, useCameras, useCamera, HomePage + CameraTile,
 │   │                            CameraPage + CameraSettings, AddCameraPage (?code=)
 │   ├── alerts/                  useAlertHistory, AlertHistory (historique paginé, groupé par jour)
@@ -73,6 +75,25 @@ flowchart TD
 | Une caméra et ses réglages       | `useCamera`        | `GET /cameras`, `PATCH /cameras/:id`            |
 | Historique des alertes           | `useAlertHistory`  | `GET /cameras/:id/notifications` + temps réel   |
 | Direct                           | `useMjpegStream`   | flux `GET /cameras/:id/live`                    |
+| Notifications de cet appareil    | `pushManager`      | `PushManager.getSubscription()` du navigateur   |
+
+## Notifications push
+
+Le service worker est généré par `vite-plugin-pwa` ; `public/push-sw.js` y est importé
+(`workbox.importScripts`) et gère `push` (affiche toujours la notification, exigé par Safari ;
+`tag` = caméra, la nouvelle remplace l'ancienne) et `notificationclick` (ouvre l'URL de la caméra, même
+origine uniquement). L'autorisation n'est demandée que sur un geste de l'utilisateur (« Activer »).
+
+| Statut              | Signification                        | Affichage                        |
+| ------------------- | ------------------------------------ | -------------------------------- |
+| `unsupported`       | navigateur sans Web Push             | message                          |
+| `ios-needs-install` | iPhone / iPad, appli non installée   | étapes « Sur l'écran d'accueil » |
+| `denied`            | autorisation refusée dans le système | comment la réautoriser           |
+| `server-disabled`   | API sans clés VAPID (503)            | message                          |
+| `off` / `on`        | prêt / abonné                        | interrupteur                     |
+
+Au démarrage, `pushManager.resync()` renvoie l'abonnement existant à l'API (il a pu être supprimé par un
+changement de mot de passe). La déconnexion désabonne l'appareil avant de fermer la session.
 
 ## Flux du direct
 
