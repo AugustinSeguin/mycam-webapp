@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
 import styles from "./form.module.css";
 
@@ -10,13 +10,25 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: string;
   hint?: ReactNode;
+  /** Message d'erreur du champ : affiché sous le champ et annoncé par les lecteurs d'écran. */
+  error?: string;
   /** Élément affiché dans le champ, à droite (ex. bouton « afficher le mot de passe »). */
   adornment?: ReactNode;
 }
 
-export function TextField({ id, label, hint, adornment, className, ...inputProps }: Readonly<TextFieldProps>) {
+export function TextField({ id, label, hint, error, adornment, className, ...inputProps }: Readonly<TextFieldProps>) {
   const hintId = hint ? `${id}-hint` : undefined;
-  const input = <input id={id} aria-describedby={hintId} className={cx(styles.input, className)} {...inputProps} />;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
+  const input = (
+    <input
+      id={id}
+      aria-describedby={describedBy}
+      aria-invalid={error ? true : undefined}
+      className={cx(styles.input, error && styles.inputInvalid, className)}
+      {...inputProps}
+    />
+  );
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
@@ -30,12 +42,47 @@ export function TextField({ id, label, hint, adornment, className, ...inputProps
       ) : (
         input
       )}
+      {error && (
+        <span id={errorId} className={styles.fieldError} role="alert">
+          {error}
+        </span>
+      )}
       {hint && (
         <span id={hintId} className={styles.hint}>
           {hint}
         </span>
       )}
     </div>
+  );
+}
+
+type PasswordFieldProps = Omit<TextFieldProps, "type" | "adornment">;
+
+/** Champ mot de passe avec un bouton « œil » pour afficher / masquer la saisie. */
+export function PasswordField({ disabled, ...props }: Readonly<PasswordFieldProps>) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <TextField
+      {...props}
+      type={visible ? "text" : "password"}
+      disabled={disabled}
+      autoCapitalize="off"
+      autoCorrect="off"
+      spellCheck={false}
+      adornment={
+        <button
+          type="button"
+          className={styles.passwordToggle}
+          onClick={() => setVisible((shown) => !shown)}
+          disabled={disabled}
+          aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          aria-controls={props.id}
+          aria-pressed={visible}
+        >
+          <Icon name={visible ? "eyeOff" : "eye"} size={20} />
+        </button>
+      }
+    />
   );
 }
 
